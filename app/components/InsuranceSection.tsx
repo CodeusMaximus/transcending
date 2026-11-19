@@ -10,6 +10,7 @@ const insurers = [
     { name: "UnitedHealthcare", logo: "/images/UH.png" },
     { name: "Horizon Blue Cross Blue Shield of New Jersey", logo: "/images/Horizon.png" },
     { name: "Optum", logo: "/images/Optum.png" },
+    { name: "Amerihealth", logo: "/images/AmeriHealth_2.png" },
 ];
 
 const duplicatedInsurers = [...insurers, ...insurers];
