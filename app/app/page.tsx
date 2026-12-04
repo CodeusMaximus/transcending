@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useRef } from "react";
-import { LogIn, CalendarDays, Phone, HeartPulse, BookOpen, Globe, Home, ShieldCheck, Mail, ArrowRight, ChevronRight, Download, X, Menu, CreditCard } from "lucide-react";
+import { LogIn, CalendarDays, Phone, HeartPulse, BookOpen, Globe, Home, ShieldCheck, Mail, ArrowRight, ChevronRight, Download, X, Menu, CreditCard, Share, SquarePlus, CheckCircle, Smartphone } from "lucide-react";
 import { AnimatedLogo } from "../components/Navbar";
 import { useBooking } from "../components/BookingProvider";
 
@@ -28,6 +28,8 @@ export default function PatientApp() {
   }
   const [install, setInstall] = useState<InstallEvent | null>(null);
   const [platform, setPlatform] = useState<Platform | null>(null);
+  const installDialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => { const el=installDialog.current; if(!el)return; if(platform && !el.open)el.showModal(); else if(!platform && el.open)el.close(); }, [platform]);
   useEffect(() => {
     const media = window.matchMedia("(display-mode: standalone)");
     const standalone = () => media.matches || Boolean((navigator as Navigator & {standalone?:boolean}).standalone);
@@ -66,17 +68,26 @@ export default function PatientApp() {
         <header className="flex items-center justify-center rounded-3xl border border-white bg-white/90 px-3 py-5 shadow-[0_8px_30px_rgba(92,58,38,.05)]">
           <button type="button" onClick={()=>setPanel("menu")} aria-label="Open navigation menu" className="mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#fff0e4] text-[#87350f]"><Menu size={24}/></button><AnimatedLogo compact/>
         </header>
-        {platform && <section aria-label="App installation instructions" className="mt-4 rounded-2xl border border-[#ead6c8] bg-white p-5 shadow-sm">
-          <div className="flex items-start justify-between gap-3">
-            <div><p className="text-xs font-bold uppercase tracking-wider text-[#a64516]">Get the patient app</p><h2 className="mt-1 text-lg font-bold">{platform==="ios"?"Install on iPhone or iPad":"Install on Android"}</h2></div>
-            <button type="button" onClick={dismissInstall} aria-label="Dismiss installation instructions" className="rounded-full bg-[#faf0e8] p-2"><X size={20}/></button>
+        <dialog ref={installDialog} onCancel={dismissInstall} onClose={dismissInstall} aria-labelledby="install-title" className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-24px)] max-w-md overflow-y-auto rounded-[30px] border border-[#ead6c8] bg-white p-6 text-[#29231f] shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm sm:p-8">
+          <button type="button" onClick={dismissInstall} aria-label="Close installation popup" className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-[#faf0e8] text-[#87350f]"><X size={20}/></button>
+          <div className="flex flex-col items-center text-center">
+            <div className="grid h-20 w-20 place-items-center rounded-3xl bg-[#fff0e4]"><Image src="/app/app-icon/192" width={72} height={72} alt="" className="rounded-2xl"/></div>
+            <p className="mt-4 text-[11px] font-bold uppercase tracking-[.17em] text-[#a64516]">Patient app</p>
+            <h2 id="install-title" className="mt-1 text-2xl font-bold tracking-tight">Transcending Psychiatry</h2>
+            <p className="mt-2 text-sm text-[#68594f]">Your care. Always within reach.</p>
+            <p className="mt-3 flex items-center gap-1.5 text-xs font-medium text-[#68594f]"><CheckCircle size={15} className="text-[#176b46]"/> Free · No app store required</p>
           </div>
-          <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-[#68594f]">
-            {(platform==="ios"?["Open this page in Safari.","Tap Share.","Choose Add to Home Screen.","Enable Open as Web App if shown, then tap Add."]:["Open this page in Chrome.","Tap the three-dot menu.","Choose Install app or Add to Home screen, then confirm."]).map(step=><li key={step}>{step}</li>)}
-          </ol>
-          {platform==="android" && install && <button type="button" onClick={installAndroid} className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#176b46] font-bold text-white"><Download size={19}/> Install now</button>}
-          <p className="mt-3 text-xs text-[#68594f]">No app store required.</p>
-        </section>}
+          <div className="my-5 border-t border-[#efe2d9]"/>
+          {platform==="ios" ? <div className="space-y-3">
+            <p className="text-center text-sm font-bold">Install on iPhone or iPad</p>
+            <div className="flex items-center gap-3 rounded-2xl bg-[#faf6f2] p-3"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white text-[#007aff]"><Share size={26}/></span><div><p className="text-sm font-bold">1. Tap Share</p><p className="text-xs text-[#68594f]">In Safari or your supported browser menu.</p></div></div>
+            <div className="flex items-center gap-3 rounded-2xl bg-[#faf6f2] p-3"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white"><SquarePlus size={26}/></span><div><p className="text-sm font-bold">2. Add to Home Screen</p><p className="text-xs text-[#68594f]">Enable Open as Web App if shown, then tap Add.</p></div></div>
+          </div> : <div className="space-y-3">
+            <p className="text-center text-sm font-bold">Install on Android</p>
+            {install ? <button type="button" onClick={installAndroid} className="flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#176b46] font-bold text-white"><Download size={20}/> Install App</button> : <div className="flex items-center gap-3 rounded-2xl bg-[#faf6f2] p-4"><Smartphone size={26} className="shrink-0 text-[#176b46]"/><p className="text-sm text-[#68594f]">Open Chrome’s three-dot menu, choose Install app or Add to Home screen, and confirm.</p></div>}
+          </div>}
+          <button type="button" onClick={dismissInstall} className="mt-5 min-h-12 w-full rounded-xl border border-[#ead6c8] text-sm font-semibold text-[#87350f]">Continue to patient app</button>
+        </dialog>
         <section className="relative mt-5 isolate overflow-hidden rounded-[32px] bg-[#482e25] px-6 pb-8 pt-7 text-white shadow-[0_20px_45px_rgba(70,35,20,.18)] sm:px-9 sm:pt-10">
           <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full bg-[#e87b40]/25 blur-3xl"/>
           <svg aria-hidden="true" viewBox="0 0 200 150" className="pointer-events-none absolute -right-12 -top-4 -z-10 w-52 opacity-20" fill="none"><circle cx="70" cy="75" r="62" stroke="#ff9b58" strokeWidth="1.5"/><circle cx="105" cy="75" r="62" stroke="#ff9b58" strokeWidth="1.5"/><circle cx="140" cy="75" r="62" stroke="#ff9b58" strokeWidth="1.5"/></svg>
