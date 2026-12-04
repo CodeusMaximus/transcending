@@ -17,10 +17,12 @@ export default function PatientApp() {
   const capture = (event: Event) => { event.preventDefault(); setInstall(event as InstallEvent); };
   const done = () => { setInstalled(true); setInstall(null); setHelp(null); };
   sync();
+  const platform = new URLSearchParams(window.location.search).get("install");
+  if (platform === "ios" || platform === "android") setHelp(platform);
   media.addEventListener("change", sync);
   window.addEventListener("beforeinstallprompt", capture);
   window.addEventListener("appinstalled", done);
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/patient-app/sw.js", {scope:"/patient-app/"}).catch(console.error);
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/app/sw.js", {scope:"/app"}).catch(console.error);
   return () => { media.removeEventListener("change", sync); window.removeEventListener("beforeinstallprompt", capture); window.removeEventListener("appinstalled", done); };
  }, []);
  async function installApp() {
@@ -33,7 +35,7 @@ export default function PatientApp() {
   {label:"Patient resources", sub:"Articles & insights", href:"/blog", Icon:BookOpen},
   {label:"Visit website", sub:"Learn about us", href:"/", Icon:Globe},
  ];
- const nav = [{label:"Home",href:"/patient-app",Icon:Home},{label:"Care",href:"/#services",Icon:HeartPulse},{label:"Contact",href:"tel:+16465801030",Icon:Phone},{label:"Login",href:portal,Icon:LogIn}];
+ const nav = [{label:"Home",href:"/app",Icon:Home},{label:"Care",href:"/#services",Icon:HeartPulse},{label:"Contact",href:"tel:+16465801030",Icon:Phone},{label:"Login",href:portal,Icon:LogIn}];
  return <div className="min-h-dvh bg-[#fff7f0] text-[#252525]" style={{paddingTop:"env(safe-area-inset-top)",paddingBottom:"calc(96px + env(safe-area-inset-bottom))"}}>
   <div className="mx-auto max-w-xl px-5 pt-8 sm:px-8 sm:pt-12">
    <header className="flex flex-col items-center gap-3"><AnimatedLogo/><p className="text-sm text-[#68594f]">Your mental wellness journey</p></header>
