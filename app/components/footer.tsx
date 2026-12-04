@@ -1306,6 +1306,7 @@ export default function Footer() {
                     </div>
 
                     <div className="flex flex-wrap gap-x-6 gap-y-2">
+                        <Link href="/patient-app" className="transition hover:text-white">Install Patient App</Link>
 
                         <Link
 

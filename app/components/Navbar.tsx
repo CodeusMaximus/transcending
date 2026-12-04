@@ -1808,7 +1808,7 @@ export default function Navbar() {
 
 ========================================================= */
 
-function AnimatedLogo({
+export function AnimatedLogo({
 
     compact = false,
 
