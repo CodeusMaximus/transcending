@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { LogIn, CalendarDays, Phone, HeartPulse, BookOpen, Globe, Home, ShieldCheck, Mail, ArrowRight, ChevronRight, Download, X } from "lucide-react";
+import Image from "next/image";
+import { useRef } from "react";
+import { LogIn, CalendarDays, Phone, HeartPulse, BookOpen, Globe, Home, ShieldCheck, Mail, ArrowRight, ChevronRight, Download, X, Menu, ExternalLink, CreditCard } from "lucide-react";
 import { AnimatedLogo } from "../components/Navbar";
 import { useBooking } from "../components/BookingProvider";
 
@@ -11,6 +13,13 @@ type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{
 
 export default function PatientApp() {
   const { openBooking } = useBooking();
+  const [panel, setPanel] = useState<"menu" | "contact" | "login" | "services" | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => { const el = dialog.current; if (!el) return; if (panel && !el.open) el.showModal(); else if (!panel && el.open) el.close(); }, [panel]);
+  const services = [{label:"Medication management",href:"/medication-management"},{label:"Psychiatric evaluations",href:"/psychiatric-evaluation"},{label:"Conditions treated",href:"/conditions-treated"},{label:"Telehealth",href:"/services/telehealth"}];
+  const insurers = [{name:"Aetna",logo:"/images/Aetna.png"},{name:"Cigna",logo:"/images/Cigna.png"},{name:"UnitedHealthcare",logo:"/images/UH.png"},{name:"Horizon Blue Cross Blue Shield of New Jersey",logo:"/images/Horizon.png"},{name:"Optum",logo:"/images/Optum.png"},{name:"AmeriHealth",logo:"/images/AmeriHealth_2.png"}];
+  function showInsurance() { setPanel(null); requestAnimationFrame(()=>document.getElementById("app-insurance")?.scrollIntoView({behavior:"smooth"})); }
+  function bookFromMenu() {setPanel(null); dialog.current?.close(); openBooking();}
   const [install, setInstall] = useState<InstallEvent | null>(null);
   const [platform, setPlatform] = useState<Platform | null>(null);
   useEffect(() => {
@@ -40,8 +49,8 @@ export default function PatientApp() {
     finally {setInstall(null);}
   }
   const tiles = [
-    {label:"Contact our office", sub:"We're here to help", href:"tel:+16465801030", Icon:Phone},
-    {label:"Our services", sub:"Explore your care", href:"/#services", Icon:HeartPulse},
+    {label:"Contact our office", sub:"We're here to help", href:"#contact", Icon:Phone},
+    {label:"Our services", sub:"Explore your care", href:"#services", Icon:HeartPulse},
     {label:"Patient resources", sub:"Articles & insights", href:"/blog", Icon:BookOpen},
     {label:"Visit website", sub:"About our practice", href:"/", Icon:Globe},
   ];
@@ -49,7 +58,7 @@ export default function PatientApp() {
     <div className="min-h-dvh bg-[#faf6f2] text-[#29231f]" style={{paddingTop:"env(safe-area-inset-top)",paddingBottom:"calc(100px + env(safe-area-inset-bottom))"}}>
       <div className="mx-auto max-w-xl px-4 pt-5 sm:px-8 sm:pt-10">
         <header className="flex items-center justify-center rounded-3xl border border-white bg-white/90 px-3 py-5 shadow-[0_8px_30px_rgba(92,58,38,.05)]">
-          <AnimatedLogo compact/>
+          <button type="button" onClick={()=>setPanel("menu")} aria-label="Open navigation menu" className="mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#fff0e4] text-[#87350f]"><Menu size={24}/></button><AnimatedLogo compact/>
         </header>
         {platform && <section aria-label="App installation instructions" className="mt-4 rounded-2xl border border-[#ead6c8] bg-white p-5 shadow-sm">
           <div className="flex items-start justify-between gap-3">
@@ -68,9 +77,9 @@ export default function PatientApp() {
           <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-semibold tracking-wide text-[#ffe0c7]"><span className="h-1.5 w-1.5 rounded-full bg-[#ffae76]"/> YOUR PATIENT APP</span>
           <h1 className="mt-5 text-[38px] font-semibold leading-[1.08] tracking-tight sm:text-5xl">Welcome back.</h1>
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#f4ded0] sm:text-base">Your care, your appointments, your mental wellness journey. All within reach.</p>
-          <a href={portal} className="mt-7 flex min-h-[66px] items-center gap-3 rounded-2xl bg-[#ffd5b5] px-4 text-[#482e25] shadow-lg transition hover:bg-[#ffe3cf] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+          <button type="button" onClick={()=>setPanel("login")} className="w-full text-left mt-7 flex min-h-[66px] items-center gap-3 rounded-2xl bg-[#ffd5b5] px-4 text-[#482e25] shadow-lg transition hover:bg-[#ffe3cf] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/55"><LogIn size={22}/></span><span className="flex-1"><span className="block text-lg font-bold">Patient Login</span><span className="block text-xs font-medium">Access your patient portal</span></span><ArrowRight size={21}/>
-          </a>
+          </button>
           <p className="mt-4 flex items-center gap-2 text-xs text-[#f4ded0]"><ShieldCheck size={16}/> Patient portal provided by IntakeQ</p>
         </section>
         <section aria-label="Appointments" className="mt-5">
@@ -81,7 +90,13 @@ export default function PatientApp() {
         </section>
         <section aria-label="Quick access" className="mt-7">
           <div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-bold tracking-tight">How can we help?</h2><span className="text-xs text-[#68594f]">Quick access</span></div>
-          <div className="grid grid-cols-2 gap-3">{tiles.map(({label,sub,href,Icon})=><a key={label} href={href} className="flex min-h-32 flex-col rounded-[22px] border border-[#efe2d9] bg-white p-4 shadow-[0_5px_18px_rgba(92,58,38,.04)] transition hover:border-[#e58e59] focus-visible:outline-2 focus-visible:outline-[#a64516]"><span className="flex items-center justify-between"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#fff0e4] text-[#a64516]"><Icon size={21}/></span><ChevronRight size={16} className="text-[#a64516]"/></span><span className="mt-3 text-sm font-bold">{label}</span><span className="mt-1 text-xs leading-relaxed text-[#68594f]">{sub}</span></a>)}</div>
+          <div className="grid grid-cols-2 gap-3">{tiles.map(({label,sub,href,Icon})=><a key={label} href={href} onClick={e=>{if(href==="#contact" || href==="#services"){e.preventDefault();setPanel(href==="#contact"?"contact":"services");}}} className="flex min-h-32 flex-col rounded-[22px] border border-[#efe2d9] bg-white p-4 shadow-[0_5px_18px_rgba(92,58,38,.04)] transition hover:border-[#e58e59] focus-visible:outline-2 focus-visible:outline-[#a64516]"><span className="flex items-center justify-between"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#fff0e4] text-[#a64516]"><Icon size={21}/></span><ChevronRight size={16} className="text-[#a64516]"/></span><span className="mt-3 text-sm font-bold">{label}</span><span className="mt-1 text-xs leading-relaxed text-[#68594f]">{sub}</span></a>)}</div>
+        </section>
+        <section id="app-insurance" className="mt-7 scroll-mt-5 rounded-[24px] border border-[#ecd9cb] bg-white p-5">
+          <div className="flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-xl bg-[#fff0e4] text-[#a64516]"><CreditCard size={23}/></span><div><h2 className="text-lg font-bold">Insurance & coverage</h2><p className="text-xs text-[#68594f]">Major insurance providers</p></div></div>
+          <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">{insurers.map(i=><div key={i.name} className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border border-[#efe2d9] p-2"><Image src={i.logo} alt="" width={120} height={42} className="h-10 w-full object-contain"/><span className="text-center text-[11px] font-medium">{i.name}</span></div>)}</div>
+          <p className="mt-4 text-xs leading-relaxed text-[#68594f]">Participation and benefits vary by plan. Confirm network status, eligibility and coverage before receiving services.</p>
+          <button type="button" onClick={()=>setPanel("contact")} className="mt-3 w-full rounded-xl bg-[#fff0e4] p-3 text-sm font-bold text-[#87350f]">Contact us about coverage</button>
         </section>
         <footer className="mt-6 rounded-2xl border border-[#efe2d9] bg-white/65 p-4 text-center text-xs leading-relaxed text-[#68594f]">
           <a href="mailto:info@transcendingpsychiatry.sprucecare.com" className="inline-flex items-center gap-1.5 font-semibold text-[#87350f]"><Mail size={15}/> Email our office</a>
@@ -93,10 +108,17 @@ export default function PatientApp() {
         <div className="mx-auto grid max-w-xl grid-cols-4 px-2 py-2">
           <a href="/app" aria-current="page" className="flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-bold text-[#87350f]"><span className="rounded-full bg-[#fff0e4] px-4 py-1"><Home size={21}/></span>Home</a>
           <button type="button" onClick={openBooking} className="flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-semibold text-[#68594f]"><CalendarDays size={22}/> Book</button>
-          <a href="tel:+16465801030" className="flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-semibold text-[#68594f]"><Phone size={22}/> Contact</a>
-          <a href={portal} className="flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-semibold text-[#68594f]"><LogIn size={22}/> Login</a>
+          <button type="button" onClick={()=>setPanel("contact")} className="flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-semibold text-[#68594f]"><Phone size={22}/> Contact</button>
+          <button type="button" onClick={()=>setPanel("login")} className="flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-semibold text-[#68594f]"><LogIn size={22}/> Login</button>
         </div>
       </nav>
+      <dialog ref={dialog} onCancel={()=>setPanel(null)} onClose={()=>setPanel(null)} aria-label={panel==="menu"?"Navigation":panel==="login"?"Patient login":panel==="contact"?"Contact our office":"Our services"} className={panel==="menu"?"fixed inset-y-0 left-0 right-auto m-0 h-dvh max-h-dvh w-[min(88vw,360px)] max-w-none overflow-y-auto bg-[#faf6f2] p-5 text-[#29231f] backdrop:bg-black/50":"fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-24px)] max-w-lg overflow-y-auto rounded-3xl bg-white p-5 text-[#29231f] shadow-2xl backdrop:bg-black/50"}>
+        <div className="mb-5 flex items-center justify-between gap-2"><h2 className="text-xl font-bold">{panel==="menu"?"Explore":panel==="login"?"Patient Login":panel==="contact"?"Contact our office":"Our services"}</h2><button type="button" onClick={()=>setPanel(null)} aria-label="Close panel" className="grid h-10 w-10 place-items-center rounded-full bg-[#fff0e4] text-[#87350f]"><X size={22}/></button></div>
+        {panel==="menu" && <div className="space-y-2"><AnimatedLogo compact/><nav aria-label="App menu" className="mt-5 grid gap-2">{[{label:"Home",Icon:Home,action:()=>setPanel(null)},{label:"Patient Login",Icon:LogIn,action:()=>setPanel("login")},{label:"Book appointment",Icon:CalendarDays,action:bookFromMenu},{label:"Our services",Icon:HeartPulse,action:()=>setPanel("services")},{label:"Insurance & coverage",Icon:CreditCard,action:showInsurance},{label:"Contact",Icon:Phone,action:()=>setPanel("contact")}].map(({label,Icon,action})=><button key={label} type="button" onClick={action} className="flex min-h-12 items-center gap-3 rounded-xl bg-white p-3 text-left font-semibold"><Icon size={20} className="text-[#a64516]"/>{label}<ChevronRight size={16} className="ml-auto"/></button>)}<a href="/blog" className="rounded-xl bg-white p-3 font-semibold">Patient resources</a><a href="/" className="rounded-xl bg-white p-3 font-semibold">Visit website</a></nav></div>}
+        {panel==="contact" && <div className="space-y-3"><p className="text-sm text-[#68594f]">Contact the practice for appointments, general questions and insurance information.</p><a href="tel:+16465801030" className="flex items-center gap-3 rounded-xl bg-[#fff0e4] p-4 font-semibold text-[#87350f]"><Phone size={20}/><span>Call (646) 580-1030</span></a><a href="mailto:info@transcendingpsychiatry.sprucecare.com" className="flex items-start gap-3 rounded-xl border border-[#ecd9cb] p-4"><Mail className="shrink-0" size={20}/><span className="min-w-0 break-all text-sm"><strong>Email our office</strong><br/>info@transcendingpsychiatry.sprucecare.com</span></a><p className="text-xs text-[#68594f]">Fax: (732) 605-5890. Please use the patient portal for sensitive information. For emergencies call 911.</p></div>}
+        {panel==="login" && <div className="space-y-4"><p className="text-sm text-[#68594f]">Access your secure IntakeQ patient portal. Your credentials are entered directly with IntakeQ.</p><a href={portal} className="flex min-h-14 items-center justify-center gap-2 rounded-xl bg-[#a64516] p-3 font-bold text-white">Continue to patient portal <ExternalLink size={18}/></a><p className="text-xs text-[#68594f]">The portal may open in your browser. Return to this app when finished.</p></div>}
+        {panel==="services" && <div className="space-y-2">{services.map(service=><a key={service.href} href={service.href} className="flex min-h-14 items-center justify-between rounded-xl border border-[#ecd9cb] p-3 font-semibold">{service.label}<ChevronRight size={18}/></a>)}<button type="button" onClick={bookFromMenu} className="mt-3 w-full rounded-xl bg-[#a64516] p-3 font-bold text-white">Request appointment</button></div>}
+      </dialog>
     </div>
   );
 }
