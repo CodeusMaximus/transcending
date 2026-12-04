@@ -1,0 +1,66 @@
+name: Patient native test builds
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/patient-pwa]
+    paths:
+      - 'native-app/**'
+      - '.github/workflows/patient-native-build.yml'
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: native-app
+    env:
+      VITE_PATIENT_SITE: https://transcending-yzat-git-feature-patient-pwa-dariuss-projects.vercel.app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npx cap add android
+      - run: npx cap sync android
+      - run: ./gradlew assembleDebug
+        working-directory: native-app/android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transcending-patient-android-debug
+          path: native-app/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+  ios-simulator:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: native-app
+    env:
+      VITE_PATIENT_SITE: https://transcending-yzat-git-feature-patient-pwa-dariuss-projects.vercel.app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npx cap add ios
+      - run: npx cap sync ios
+      - run: |
+          if [ -d ios/App/App.xcworkspace ]; then
+            xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$PWD/ios-build" CODE_SIGNING_ALLOWED=NO build
+          else
+            xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$PWD/ios-build" CODE_SIGNING_ALLOWED=NO build
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transcending-patient-ios-simulator
+          path: native-app/ios-build/Build/Products/Debug-iphonesimulator/App.app
+          if-no-files-found: error

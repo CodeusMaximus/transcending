@@ -14,7 +14,7 @@ export default function SiteChrome({
     const isDashboard = pathname.startsWith("/Dashboard");
 
     // Dashboard gets the entire screen
-    if (isDashboard) {
+    if (isDashboard || pathname === "/app" || pathname.startsWith("/app/")) {
         return <main>{children}</main>;
     }
 
