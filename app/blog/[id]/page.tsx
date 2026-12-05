@@ -14,6 +14,12 @@ interface Post {
   date: string;
   image: string;
   readTime: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  imageAlt?: string;
+  category?: string;
+  tags?: string[];
+  images?: string[];
 }
 
 const SITE_URL =
@@ -101,16 +107,16 @@ export async function generateMetadata({
     `${SITE_URL}/blog/${encodeURIComponent(post.slug)}`;
 
   return {
-    title: `${post.title} | Transcending Psychiatry`,
-    description: post.excerpt,
+    title: post.seoTitle || `${post.title} | Transcending Psychiatry`,
+    description: post.seoDescription || post.excerpt,
 
     alternates: {
       canonical: canonicalUrl,
     },
 
     openGraph: {
-      title: post.title,
-      description: post.excerpt,
+      title: post.seoTitle || post.title,
+      description: post.seoDescription || post.excerpt,
       url: canonicalUrl,
       siteName: "Transcending Psychiatry",
       type: "article",
@@ -179,6 +185,7 @@ export default async function PostDetail({
         {/* ARTICLE HEADER */}
 
         <header className="mx-auto mb-8 max-w-5xl">
+          {post.category && <p className="mb-2 text-sm font-semibold text-[#075187]">{post.category}</p>}
           <h1 className="mb-5 font-serif text-4xl font-semibold leading-tight text-[#082957] sm:text-5xl lg:text-6xl">
             {post.title}
           </h1>
@@ -207,7 +214,7 @@ export default async function PostDetail({
           <div className="mb-10 overflow-hidden rounded-[28px] shadow-[0_20px_60px_rgba(8,41,87,0.10)]">
             <Image
               src={normalizeImageUrl(post.image)}
-              alt={post.title}
+              alt={post.imageAlt || post.title}
               width={1200}
               height={675}
               className="h-auto w-full object-cover"
@@ -280,7 +287,21 @@ export default async function PostDetail({
           </ReactMarkdown>
         </div>
 
+        {post.images && post.images.length > 1 && (
+          <div className="mx-auto mt-8 grid max-w-4xl gap-4 sm:grid-cols-2">
+            {post.images.slice(1).map((image, index) => (
+              <Image key={`${image}-${index}`} src={normalizeImageUrl(image)} alt="" width={800} height={450}
+                className="h-auto w-full rounded-2xl object-cover" />
+            ))}
+          </div>
+        )}
+        {!!post.tags?.length && (
+          <ul aria-label="Article tags" className="mx-auto mt-8 flex max-w-4xl flex-wrap gap-2">
+            {post.tags.map((tag, index) => <li key={`${tag}-${index}`} className="rounded-full bg-sky-50 px-3 py-1 text-sm text-[#075187]">{tag}</li>)}
+          </ul>
+        )}
       </article>
     </div>
   );
 }
+
