@@ -41,6 +41,10 @@ function formatPost(post: any) {
         id: post._id.toString(),
 
         title: post.title || "",
+        seoTitle: post.seoTitle || "",
+        seoDescription: post.seoDescription || "",
+        imageAlt: post.imageAlt || "",
+        category: post.category || "",
         content,
 
         excerpt:
