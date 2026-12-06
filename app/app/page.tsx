@@ -5,6 +5,7 @@ import { useRef } from "react";
 import { LogIn, CalendarDays, Phone, HeartPulse, BookOpen, Globe, Home, ShieldCheck, Mail, ArrowRight, ChevronRight, Download, X, Menu, CreditCard, Share, SquarePlus, CheckCircle, Smartphone } from "lucide-react";
 import { AnimatedLogo } from "../components/Navbar";
 import { useBooking } from "../components/BookingProvider";
+import PatientSplash from "./PatientSplash";
 
 const portal = "https://transcendingpsych.intakeq.com/portal";
 type Platform = "ios" | "android";
@@ -64,6 +65,7 @@ export default function PatientApp() {
   ];
   return (
     <div className="min-h-dvh bg-[#faf6f2] text-[#29231f]" style={{paddingTop:"env(safe-area-inset-top)",paddingBottom:"calc(100px + env(safe-area-inset-bottom))"}}>
+      <PatientSplash />
       <div className="mx-auto max-w-xl px-4 pt-5 sm:px-8 sm:pt-10">
         <header className="flex items-center justify-center rounded-3xl border border-white bg-white/90 px-3 py-5 shadow-[0_8px_30px_rgba(92,58,38,.05)]">
           <button type="button" onClick={()=>setPanel("menu")} aria-label="Open navigation menu" className="mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#fff0e4] text-[#87350f]"><Menu size={24}/></button><AnimatedLogo compact/>
